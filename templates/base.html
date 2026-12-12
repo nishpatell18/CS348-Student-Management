@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#08090c">
+    <title>{% block title %}Student Management System{% endblock %} | CS348</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                        <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+                        <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">Student Management System</span>
+                    <span class="brand-sub">CS348 &middot; Stage 2</span>
+                </span>
+            </a>
+            <nav class="nav" aria-label="Main navigation">
+                {% set on_students = request.endpoint in ('index', 'add_student', 'edit_student') %}
+                <a href="{{ url_for('index') }}" class="nav-pill {{ 'active' if on_students }}" {% if on_students %}aria-current="page"{% endif %}>
+                    <span class="nav-icon" aria-hidden="true">&#9783;</span>Manage Students
+                </a>
+                <a href="{{ url_for('report') }}" class="nav-pill {{ 'active' if request.endpoint == 'report' }}" {% if request.endpoint == 'report' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon" aria-hidden="true">&#9776;</span>Filtered Report
+                </a>
+                <a href="{{ url_for('design') }}" class="nav-pill {{ 'active' if request.endpoint == 'design' }}" {% if request.endpoint == 'design' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon" aria-hidden="true">&#9638;</span>Database Design
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span class="alert-icon" aria-hidden="true">{{ '&#10003;'|safe if category == 'success' else '!' }}</span>
+                            <span class="alert-text">{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Dismiss message" onclick="this.parentElement.remove()">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>CS348 Database Project &middot; Student Management System</span>
+            <span class="footer-tech">Flask &middot; SQLite &middot; Jinja</span>
+        </div>
+    </footer>
+</body>
+</html>

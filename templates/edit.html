@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Edit Student{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <a href="{{ url_for('index') }}" class="back-link"><span aria-hidden="true">&larr;</span> Back to students</a>
+    <p class="eyebrow">CS348 Database Project</p>
+    <h1>Edit Student <span class="title-id">#{{ student_id }}</span></h1>
+    <p class="page-description">Update this student's record. Saving runs a parameterized <code>UPDATE</code> on the Students table.</p>
+    <div class="badges">
+        <span class="info-badge">Student ID {{ student_id }}</span>
+        <span class="info-badge info-badge-live"><span class="live-dot" aria-hidden="true"></span>Live Database</span>
+    </div>
+</section>
+
+<section class="card card-narrow">
+    <div class="card-header">
+        <div class="editing-student">
+            <span class="avatar avatar-lg" aria-hidden="true">{{ (form['name'] or '?')[:1]|upper }}</span>
+            <div>
+                <p class="card-subtitle">Currently editing</p>
+                <h2>{{ form['name'] or 'Unnamed student' }}</h2>
+            </div>
+        </div>
+    </div>
+    <form method="post" action="{{ url_for('edit_student', student_id=student_id) }}" class="form-grid form-grid-2">
+        <label class="field">
+            <span class="field-label">Name</span>
+            <input type="text" name="name" maxlength="100" required placeholder="Full name" autocomplete="off" value="{{ form['name'] }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Course</span>
+            <select name="course_id" required>
+                {% for course in courses %}
+                    <option value="{{ course.course_id }}" {{ 'selected' if form['course_id']|string == course.course_id|string }}>{{ course.course_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field">
+            <span class="field-label">Age</span>
+            <input type="number" name="age" min="15" max="100" step="1" required placeholder="15 – 100" value="{{ form['age'] }}">
+        </label>
+        <label class="field">
+            <span class="field-label">GPA</span>
+            <input type="number" name="gpa" min="0" max="4" step="0.01" required placeholder="0.00 – 4.00" value="{{ form['gpa'] }}">
+        </label>
+        <div class="form-actions form-actions-end">
+            <a href="{{ url_for('index') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary"><span aria-hidden="true">&#10003;</span> Save Changes</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

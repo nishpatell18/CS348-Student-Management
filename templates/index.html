@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">CS348 Database Project</p>
+    <h1>Manage Students</h1>
+    <p class="page-description">Add, edit, and remove student records. Every change is written directly to the SQLite database.</p>
+    <div class="badges">
+        <span class="info-badge">SQLite</span>
+        <span class="info-badge">Flask</span>
+        <span class="info-badge info-badge-live"><span class="live-dot" aria-hidden="true"></span>Live Database</span>
+    </div>
+</section>
+
+<section class="summary-grid summary-grid-3">
+    <div class="card stat-card">
+        <span class="stat-label">Total Students</span>
+        <span class="stat-value">{{ students|length }}</span>
+        <span class="stat-hint">Rows in Students</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Courses</span>
+        <span class="stat-value">{{ courses|length }}</span>
+        <span class="stat-hint">Rows in Courses</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Average GPA</span>
+        <span class="stat-value">{{ '%.2f'|format((students|sum(attribute='gpa')) / (students|length)) if students else 'N/A' }}</span>
+        <span class="stat-hint">Across all students</span>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2>Add a Student</h2>
+            <p class="card-subtitle">All fields are required. Age must be 15&ndash;100 and GPA 0.0&ndash;4.0.</p>
+        </div>
+    </div>
+    <form method="post" action="{{ url_for('add_student') }}" class="form-grid">
+        <label class="field">
+            <span class="field-label">Name</span>
+            <input type="text" name="name" maxlength="100" required placeholder="e.g. Jordan Lee" autocomplete="off" value="{{ form.get('name', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Age</span>
+            <input type="number" name="age" min="15" max="100" step="1" required placeholder="15 – 100" value="{{ form.get('age', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">GPA</span>
+            <input type="number" name="gpa" min="0" max="4" step="0.01" required placeholder="0.00 – 4.00" value="{{ form.get('gpa', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Course</span>
+            <select name="course_id" required>
+                <option value="">-- Select a course --</option>
+                {% for course in courses %}
+                    <option value="{{ course.course_id }}" {{ 'selected' if form.get('course_id')|string == course.course_id|string }}>{{ course.course_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><span aria-hidden="true">+</span> Add Student</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div class="heading-with-badge">
+            <h2>All Students</h2>
+            <span class="count-badge">{{ students|length }}</span>
+        </div>
+    </div>
+    {% if students %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>GPA</th>
+                        <th>Course</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                        <tr>
+                            <td class="cell-id">#{{ s.student_id }}</td>
+                            <td>
+                                <span class="student-name">
+                                    <span class="avatar" aria-hidden="true">{{ s.name[:1]|upper }}</span>{{ s.name }}
+                                </span>
+                            </td>
+                            <td>{{ s.age }}</td>
+                            <td><span class="pill gpa-pill {{ 'gpa-high' if s.gpa >= 3.5 else 'gpa-mid' if s.gpa >= 3.0 else 'gpa-low' if s.gpa < 2.5 else '' }}">{{ '%.2f'|format(s.gpa) }}</span></td>
+                            <td><span class="pill course-pill">{{ s.course_name }}</span></td>
+                            <td class="actions-col">
+                                <a href="{{ url_for('edit_student', student_id=s.student_id) }}" class="btn btn-small btn-outline">Edit</a>
+                                <form method="post" action="{{ url_for('delete_student', student_id=s.student_id) }}" class="inline-form"
+                                      data-name="{{ s.name }}" data-id="{{ s.student_id }}"
+                                      onsubmit="return confirm('Delete ' + this.dataset.name + ' (ID ' + this.dataset.id + ')? This cannot be undone.');">
+                                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">&#9783;</div>
+            <p class="empty-title">No students yet</p>
+            <p class="empty-text">Add one using the form above.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

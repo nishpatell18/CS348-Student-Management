@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Filtered Report{% endblock %}
+
+{% block content %}
+{% set selected_course = namespace(name='Unknown course' if filters.get('course_id', '')|trim else 'All Courses') %}
+{% for course in courses %}
+    {% if filters.get('course_id') == course.course_id|string %}{% set selected_course.name = course.course_name %}{% endif %}
+{% endfor %}
+{% set chips = [] %}
+{% if filters.get('min_age', '')|trim %}{% set _ = chips.append('Age ≥ ' ~ filters.get('min_age')|trim) %}{% endif %}
+{% if filters.get('max_age', '')|trim %}{% set _ = chips.append('Age ≤ ' ~ filters.get('max_age')|trim) %}{% endif %}
+{% if filters.get('min_gpa', '')|trim %}{% set _ = chips.append('GPA ≥ ' ~ filters.get('min_gpa')|trim) %}{% endif %}
+{% if filters.get('max_gpa', '')|trim %}{% set _ = chips.append('GPA ≤ ' ~ filters.get('max_gpa')|trim) %}{% endif %}
+{% if selected_course.name != 'All Courses' %}{% set _ = chips.append('Course: ' ~ selected_course.name) %}{% endif %}
+
+<section class="page-header">
+    <p class="eyebrow">CS348 Database Project</p>
+    <h1>Filtered Report</h1>
+    <p class="page-description">Combine any filters below. The SQL <code>WHERE</code> clause is built from only the fields you fill in, using parameterized queries.</p>
+    <div class="badges">
+        <span class="info-badge">Dynamic SQL</span>
+        <span class="info-badge">COUNT &amp; AVG</span>
+        <span class="info-badge info-badge-live"><span class="live-dot" aria-hidden="true"></span>Live Database</span>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2>Filters</h2>
+            <p class="card-subtitle">Leave any field blank to ignore that filter.</p>
+        </div>
+    </div>
+    <form method="get" action="{{ url_for('report') }}" class="form-grid form-grid-filters">
+        <label class="field">
+            <span class="field-label">Minimum Age</span>
+            <input type="number" name="min_age" min="15" max="100" step="1" placeholder="Any" value="{{ filters.get('min_age', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Maximum Age</span>
+            <input type="number" name="max_age" min="15" max="100" step="1" placeholder="Any" value="{{ filters.get('max_age', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Minimum GPA</span>
+            <input type="number" name="min_gpa" min="0" max="4" step="0.01" placeholder="Any" value="{{ filters.get('min_gpa', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Maximum GPA</span>
+            <input type="number" name="max_gpa" min="0" max="4" step="0.01" placeholder="Any" value="{{ filters.get('max_gpa', '') }}">
+        </label>
+        <label class="field">
+            <span class="field-label">Course</span>
+            <select name="course_id">
+                <option value="">All Courses</option>
+                {% for course in courses %}
+                    <option value="{{ course.course_id }}" {{ 'selected' if filters.get('course_id') == course.course_id|string }}>{{ course.course_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="form-actions form-actions-full">
+            <button type="submit" name="generate" value="1" class="btn btn-primary btn-large"><span aria-hidden="true">&#9654;</span> Generate Report</button>
+            <a href="{{ url_for('report') }}" class="btn btn-ghost btn-large">Clear Filters</a>
+        </div>
+    </form>
+</section>
+
+{% if submitted %}
+<section class="summary-grid summary-grid-3">
+    <div class="card stat-card stat-card-accent">
+        <span class="stat-label">Matching Students</span>
+        <span class="stat-value" id="total-students">{{ total }}</span>
+        <span class="stat-hint">COUNT(*) of filtered rows</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Average GPA</span>
+        <span class="stat-value" id="average-gpa">{{ '%.2f'|format(avg_gpa) if avg_gpa is not none else 'N/A' }}</span>
+        <span class="stat-hint">AVG(gpa) of filtered rows</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Course</span>
+        <span class="stat-value stat-value-text">{{ selected_course.name }}</span>
+        <span class="stat-hint">{{ chips|length }} active filter{{ '' if chips|length == 1 else 's' }}</span>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div class="heading-with-badge">
+            <h2>Results</h2>
+            <span class="count-badge">{{ total }}</span>
+        </div>
+        <div class="chip-list">
+            {% for chip in chips %}
+                <span class="filter-chip">{{ chip }}</span>
+            {% else %}
+                <span class="filter-chip filter-chip-muted">No filters &middot; showing all students</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if students %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>GPA</th>
+                        <th>Course</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                        <tr>
+                            <td>
+                                <span class="student-name">
+                                    <span class="avatar" aria-hidden="true">{{ s.name[:1]|upper }}</span>{{ s.name }}
+                                </span>
+                            </td>
+                            <td>{{ s.age }}</td>
+                            <td><span class="pill gpa-pill {{ 'gpa-high' if s.gpa >= 3.5 else 'gpa-mid' if s.gpa >= 3.0 else 'gpa-low' if s.gpa < 2.5 else '' }}">{{ '%.2f'|format(s.gpa) }}</span></td>
+                            <td><span class="pill course-pill">{{ s.course_name }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">&#8709;</div>
+            <p class="empty-title">No students match the selected filters.</p>
+            <p class="empty-text">Try widening the age or GPA range, or choose &ldquo;All Courses&rdquo;.</p>
+        </div>
+    {% endif %}
+</section>
+{% else %}
+<section class="card hint-card">
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">&#9776;</div>
+        <p class="empty-title">Ready when you are</p>
+        <p class="empty-text">Set any combination of filters above and click <strong>Generate Report</strong> to see matching students, the total count, and the average GPA.</p>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

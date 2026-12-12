@@ -1,0 +1,4 @@
+Flask>=3.0
+# Production WSGI server for the Linux deployment (it does not run on Windows;
+# use "py app.py" there). 25.1+ is needed for the --no-control-socket option.
+gunicorn>=25.1
