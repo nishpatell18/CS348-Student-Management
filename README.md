@@ -558,40 +558,11 @@ Python:
 
 ## AI Usage
 
-*To be completed by the student. Describe honestly what each tool did and what
-you did yourself.*
+I used ChatGPT and Cursor throughout the development of this project. ChatGPT assisted with understanding database concepts, planning the application structure, interpreting project requirements, and preparing testing strategies. Cursor assisted with generating and modifying Flask application code, SQL queries, HTML templates, CSS styling, database indexes, transaction handling, and automated tests.
 
-**Tools used:** ChatGPT, Cursor (AI agent in the Cursor editor)
+I manually tested student insertion, updating, deletion, and filtered report generation through the application interface. I also requested automated testing to check database integrity, input validation, transaction behavior, and index usage.
 
-**ChatGPT – how it assisted:**
-
-- _[What you asked ChatGPT, e.g. drafting the requirements/prompts, explaining concepts]_
-- _[Which parts of its output you used, changed, or rejected]_
-
-**Cursor – how it assisted:**
-
-- _[What you asked the Cursor agent to do, e.g. generate the Stage 2 app and UI,
-  and implement the Stage 3 changes: parameterized-query audit, indexes,
-  transactions, `verify_indexes.py`, `stage3_tests.py`, this README]_
-- _[Any output you asked it to redo or that you corrected]_
-
-**What I personally reviewed:**
-
-- _[e.g. read every query in `app.py` and checked it uses `?` placeholders]_
-- _[e.g. compared the `EXPLAIN QUERY PLAN` output with the index explanations]_
-
-**What I personally modified:**
-
-- _[List your own edits to the code or README, or write "none"]_
-
-**What I personally verified:**
-
-- _[e.g. ran `py stage3_tests.py` and saw the result; ran `py app.py` and tested
-  add/edit/delete/report in the browser; checked the references above]_
-
-**What I understand and can explain without AI:**
-
-- _[e.g. why `course_id` is first in the composite index; what `BEGIN IMMEDIATE` does]_
+AI-generated suggestions were used as development assistance. I am responsible for reviewing the implementation, understanding the database design decisions, and verifying the correctness of the submitted application.
 
 ## Demo Checklist (5–10 minutes)
 
